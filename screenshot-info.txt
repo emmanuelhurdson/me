@@ -1,0 +1,2 @@
+Place a screenshot.png (1200x900px) in this folder.
+It will appear as the theme preview in wp-admin > Appearance > Themes.

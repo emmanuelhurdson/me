@@ -1,0 +1,47 @@
+<?php $manual_posts = ds_get_manual_writing(); ?>
+<section id="blog" class="py-24 bg-surface2/60 border-t border-border">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-12 ds-reveal">
+            <div>
+                <div class="inline-flex items-center gap-2 font-mono text-xs text-accent mb-4">
+                    <span class="w-5 h-px bg-accent"></span> Writing
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Thinking out loud.</h2>
+            </div>
+            <?php if ( get_option( 'page_for_posts' ) ) : ?>
+                <a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ); ?>" class="inline-flex items-center gap-2 text-sm font-medium text-ink border border-border px-4 py-2.5 rounded-xl hover:border-ink transition-colors">
+                    All articles <?php echo ds_icon( 'arrow-right', 'w-3.5 h-3.5' ); ?>
+                </a>
+            <?php endif; ?>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <?php foreach ( $manual_posts as $post_item ) : ?>
+                <article class="ds-reveal bg-surface border border-border rounded-2xl overflow-hidden hover:shadow-card hover:-translate-y-1 transition-all">
+                    <div class="aspect-[16/9] bg-surface2 overflow-hidden">
+                        <?php if ( $post_item['image'] ) : ?>
+                            <img src="<?php echo esc_url( $post_item['image'] ); ?>" alt="<?php echo esc_attr( $post_item['title'] ); ?>" class="w-full h-full object-cover">
+                        <?php else : ?>
+                            <div class="w-full h-full flex items-center justify-center font-mono text-xs text-inkfaint">Add image URL in dashboard</div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="p-6">
+                        <div class="font-mono text-xs text-accent uppercase tracking-wide mb-2"><?php echo esc_html( $post_item['category'] ); ?></div>
+                        <h3 class="font-display font-semibold text-base text-ink mb-2 leading-snug">
+                            <?php if ( $post_item['url'] && $post_item['url'] !== '#' ) : ?>
+                                <a href="<?php echo esc_url( $post_item['url'] ); ?>" class="hover:text-accent transition-colors"><?php echo esc_html( $post_item['title'] ); ?></a>
+                            <?php else : ?>
+                                <?php echo esc_html( $post_item['title'] ); ?>
+                            <?php endif; ?>
+                        </h3>
+                        <p class="text-sm text-inkmuted leading-relaxed mb-4"><?php echo esc_html( $post_item['excerpt'] ); ?></p>
+                        <div class="flex gap-4 font-mono text-[11px] text-inkfaint">
+                            <span class="flex items-center gap-1"><?php echo ds_icon( 'calendar', 'w-3 h-3' ); ?> <?php echo esc_html( $post_item['date'] ); ?></span>
+                            <span class="flex items-center gap-1"><?php echo ds_icon( 'clock', 'w-3 h-3' ); ?> <?php echo esc_html( $post_item['read'] ); ?></span>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
