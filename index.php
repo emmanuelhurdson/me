@@ -8,6 +8,7 @@ $sections = [
     'hero',
     'about',
     'skills',
+    'proficiency',
     'projects',
     'metrics',
     'experience',

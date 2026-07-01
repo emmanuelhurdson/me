@@ -86,8 +86,8 @@ function devstack_tailwind_config() {
             green: { DEFAULT: '#059669', light: '#E7F7F1' },
           },
           fontFamily: {
-            display: ['Lexend', 'sans-serif'],
-            body: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           boxShadow: {
@@ -282,7 +282,7 @@ function ds_category_color( $category_slug ) {
 
 function ds_portfolio_default_content() {
     return [
-        'skills_categories' => "Languages|accent|Python, JavaScript, TypeScript, PHP, SQL, Bash\nData & ML|amber|Pandas, NumPy, scikit-learn, TensorFlow, Spark, Airflow\nInfrastructure & Cloud|green|AWS, Docker, Kubernetes, Terraform, GitHub Actions, Linux\nDatabases & Backend|ink|PostgreSQL, MySQL, Redis, FastAPI, Django, WordPress",
+        'skills_categories' => "Languages|accent|Python, JavaScript, TypeScript, PHP, SQL, HTML, CSS, React\nData & ML|amber|Pandas, NumPy, TensorFlow, Airflow\nInfrastructure & Cloud|green|AWS, Docker, Kubernetes, GitHub Actions, Linux\nDatabases & Backend|ink|PostgreSQL, MySQL, Redis, FastAPI, Django, WordPress",
         'skills_proficiency' => "Backend Development|90|accent\nData Analysis|84|amber\nCloud Infrastructure|82|green\nWordPress Development|88|accent\nAPI Integration|86|green",
         'selected_work' => "Portfolio Dashboard|software|2026|WordPress, PHP, Tailwind CSS|Manual content editing|A custom WordPress portfolio system with editable skills, projects, history, and writing sections.|1|#|#|\nAnalytics Reporting Suite|data-analysis|2025|Python, SQL, Power BI|18+ shipped reports|A reporting workflow that turns raw business data into clear operational dashboards.|0|#|#|\nDeployment Automation Toolkit|infrastructure|2024|Docker, GitHub Actions, Linux|Faster releases|Reusable deployment scripts and CI checks for reliable project delivery.|0|#|#|",
         'work_history' => "DevStack Studio|Full Stack Developer|Independent / Contract|2023 - Present|Built WordPress, PHP, and JavaScript websites for clients; Created dashboards and business automation tools; Delivered maintainable themes and custom integrations\nData Projects|Data Analyst & Developer|Freelance|2022 - 2023|Prepared datasets for reporting and decision making; Built dashboards for tracking project and business metrics; Automated recurring reporting workflows\nWeb Support|Junior Web Developer|Contract|2021 - 2022|Maintained WordPress sites and fixed frontend bugs; Supported content updates and performance improvements; Helped convert designs into responsive pages",
