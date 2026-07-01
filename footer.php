@@ -8,9 +8,9 @@
 ?>
 
 <!-- ===================== FOOTER ===================== -->
-<footer id="site-footer" class="bg-ink text-bg/90 pt-16 pb-8 mt-24">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+<footer id="site-footer" class="bg-ink text-bg/90 pt-12 pb-7">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-9 border-b border-white/10">
 
             <!-- Brand -->
             <div class="md:col-span-1">
@@ -81,16 +81,14 @@
                         <li class="text-white/40"><?php echo esc_html($loc); ?></li>
                     <?php endif; ?>
                 </ul>
-                <a href="#contact" class="inline-flex items-center gap-2 mt-4 text-sm font-medium text-accent hover:text-white transition-colors">
-                    Send a message <?php echo ds_icon('arrow-right', 'w-3.5 h-3.5'); ?>
-                </a>
+
             </div>
 
         </div>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8">
             <p class="font-mono text-xs text-white/40">
-                &copy; <?php echo date('Y'); ?> <span class="text-white/70"><?php echo esc_html($fname); ?></span>. <?php esc_html_e('Built with WordPress.', 'devstack'); ?>
+                &copy; <?php echo date('Y'); ?> <span class="text-white/70"><?php echo esc_html($fname); ?></span>. <?php esc_html_e('Built with ❤️.'); ?>
             </p>
             <?php
             wp_nav_menu([
@@ -103,11 +101,6 @@
     </div>
 </footer>
 
-<!-- Back to top -->
-<button id="backToTop" aria-label="<?php esc_attr_e('Back to top', 'devstack'); ?>"
-    class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-xl bg-ink text-bg shadow-lift flex items-center justify-center opacity-0 translate-y-2 pointer-events-none transition-all duration-200 hover:bg-accent">
-    <?php echo ds_icon('arrow-up', 'w-4 h-4'); ?>
-</button>
 
 <?php wp_footer(); ?>
 </body>

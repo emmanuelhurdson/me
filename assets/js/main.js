@@ -156,7 +156,7 @@
     const panels = $$('.exp-panel');
     if (!tabs.length) return;
 
-    const ACTIVE_TAB   = ['text-accent', 'border-accent', 'bg-accent-light/50'];
+    const ACTIVE_TAB   = ['text-accent', 'border-accent', 'bg-accent-light'];
     const INACTIVE_TAB = ['text-inkfaint', 'border-transparent'];
 
     function activate(tab) {
@@ -223,7 +223,7 @@
       } catch {
         showFeedback('Network error. Please try again or email directly.', false);
       } finally {
-        btn.disabled = false; label.textContent = 'Send message';
+        btn.disabled = false; label.textContent = label.dataset.defaultLabel || 'Send message';
       }
     });
 
@@ -250,6 +250,47 @@
     }, { passive: true });
 
     btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
+
+  /* ============================================================
+     SECTION STACKING — make sections visibly pile while scrolling
+     ============================================================ */
+  function initSectionStack() {
+    const sections = $$('#main > section');
+    if (sections.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let ticking = false;
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    function update() {
+      const viewport = window.innerHeight || 1;
+      const isSmall = window.innerWidth < 768;
+      const trigger = Math.min(isSmall ? 170 : 140, viewport * (isSmall ? 0.22 : 0.18));
+
+      sections.forEach((section, index) => {
+        const rect = section.getBoundingClientRect();
+        const progress = index === sections.length - 1 ? 0 : clamp((trigger - rect.top) / (viewport * (isSmall ? 0.58 : 0.66)), 0, 1);
+        const scale = 1 - progress * (isSmall ? 0.075 : 0.058);
+        const lift = -progress * (isSmall ? 38 : 30);
+
+        section.style.setProperty('--stack-scale', scale.toFixed(3));
+        section.style.setProperty('--stack-lift', `${lift.toFixed(1)}px`);
+        section.classList.toggle('is-stacked', progress > 0.08);
+      });
+
+      ticking = false;
+    }
+
+    function requestUpdate() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
   }
 
   /* ============================================================
@@ -299,6 +340,7 @@
     initExpTabs();
     initContactForm();
     initBackToTop();
+    initSectionStack();
     initSmoothScroll();
     initReveal();
   });

@@ -1,28 +1,28 @@
 <?php $manual_projects = ds_get_manual_projects(); ?>
-<section id="projects" class="py-24 border-t border-border">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-10 ds-reveal">
+<section id="projects" class="py-14 sm:py-16 lg:py-20 border-t border-border bg-bg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8 ds-reveal">
             <div>
                 <div class="inline-flex items-center gap-2 font-mono text-xs text-accent mb-4">
-                    <span class="w-5 h-px bg-accent"></span> Selected work
+                    <span class="w-5 h-px bg-accent"></span> <?php echo esc_html( ds_portfolio_option( 'projects_eyebrow' ) ); ?>
                 </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Things I've shipped.</h2>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink"><?php echo esc_html( ds_portfolio_option( 'projects_title' ) ); ?></h2>
             </div>
             <?php if ( get_post_type_archive_link( 'ds_project' ) ) : ?>
                 <a href="<?php echo esc_url( get_post_type_archive_link( 'ds_project' ) ); ?>" class="inline-flex items-center gap-2 text-sm font-medium text-ink border border-border px-4 py-2.5 rounded-xl hover:border-ink transition-colors">
-                    All projects <?php echo ds_icon( 'arrow-right', 'w-3.5 h-3.5' ); ?>
+                    <?php echo esc_html( ds_portfolio_option( 'projects_archive_label' ) ); ?> <?php echo ds_icon( 'arrow-right', 'w-3.5 h-3.5' ); ?>
                 </a>
             <?php endif; ?>
         </div>
 
-        <div class="flex flex-wrap gap-2 mb-10 ds-reveal" role="tablist" aria-label="Filter projects by category">
+        <div class="flex flex-wrap gap-2 mb-8 ds-reveal" role="tablist" aria-label="Filter projects by category">
             <button class="filter-btn is-active font-mono text-xs font-medium px-4 py-2 rounded-full border border-ink bg-ink text-bg transition-colors" data-filter="all" role="tab" aria-selected="true">All</button>
             <button class="filter-btn font-mono text-xs font-medium px-4 py-2 rounded-full border border-border text-inkmuted hover:border-ink hover:text-ink transition-colors" data-filter="software" role="tab" aria-selected="false">Software</button>
             <button class="filter-btn font-mono text-xs font-medium px-4 py-2 rounded-full border border-border text-inkmuted hover:border-ink hover:text-ink transition-colors" data-filter="data-analysis" role="tab" aria-selected="false">Data &amp; ML</button>
             <button class="filter-btn font-mono text-xs font-medium px-4 py-2 rounded-full border border-border text-inkmuted hover:border-ink hover:text-ink transition-colors" data-filter="infrastructure" role="tab" aria-selected="false">Infrastructure</button>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" id="projects-grid">
             <?php foreach ( $manual_projects as $project ) : ?>
                 <?php
                 $category  = $project['category'] ?: 'software';

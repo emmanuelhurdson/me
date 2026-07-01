@@ -86,7 +86,7 @@ function devstack_tailwind_config() {
             green: { DEFAULT: '#059669', light: '#E7F7F1' },
           },
           fontFamily: {
-            display: ['Space Grotesk', 'sans-serif'],
+            display: ['Sora', 'sans-serif'],
             body: ['Plus Jakarta Sans', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
@@ -282,17 +282,52 @@ function ds_category_color( $category_slug ) {
 
 function ds_portfolio_default_content() {
     return [
+        'hero_eyebrow' => 'Available for new opportunities',
+        'hero_primary_cta' => 'View my work',
+        'hero_contact_cta' => 'Get in touch',
+        'about_eyebrow' => 'About me',
+        'about_title' => "Engineer, analyst,\ninfrastructure builder.",
+        'about_body' => "<p>I'm a developer with hands-on experience building practical web systems, dashboards, and automations.</p>\n<p>My work spans WordPress themes, custom PHP features, JavaScript interfaces, reporting workflows, and infrastructure that keeps projects maintainable after launch.</p>\n<p>I care about clean execution: fast pages, editable content, clear admin workflows, and code that is easy to return to.</p>",
+        'about_status_label' => 'Currently',
+        'about_status_value' => 'Open to work',
+        'about_cards' => "Software Engineering|accent|code|WordPress, PHP, JavaScript, APIs, and maintainable frontend builds.\nData Analysis|amber|database|Dashboards, reporting, SQL workflows, and business visibility.\nInfrastructure|green|server|Deployment, hosting, CI/CD, performance, and uptime habits.",
+        'skills_eyebrow' => 'Technical skills',
+        'skills_title' => 'The full stack.',
+        'skills_intro' => 'A focused toolkit across frontend, backend, analytics, infrastructure, and production WordPress builds.',
         'skills_categories' => "Languages|accent|Python, JavaScript, TypeScript, PHP, SQL, HTML, CSS, React\nData & ML|amber|Pandas, NumPy, TensorFlow, Airflow\nInfrastructure & Cloud|green|AWS, Docker, Kubernetes, GitHub Actions, Linux\nDatabases & Backend|ink|PostgreSQL, MySQL, Redis, FastAPI, Django, WordPress",
+        'proficiency_eyebrow' => 'Proficiency dashboard',
+        'proficiency_title' => 'Impact in numbers.',
+        'proficiency_intro' => 'A quick KPI view of delivery confidence, active focus areas, and the technologies tracked across the stack.',
         'skills_proficiency' => "Backend Development|90|accent\nData Analysis|84|amber\nCloud Infrastructure|82|green\nWordPress Development|88|accent\nAPI Integration|86|green",
+        'projects_eyebrow' => 'Selected work',
+        'projects_title' => "Things I've shipped.",
+        'projects_archive_label' => 'All projects',
         'selected_work' => "Portfolio Dashboard|software|2026|WordPress, PHP, Tailwind CSS|Manual content editing|A custom WordPress portfolio system with editable skills, projects, history, and writing sections.|1|#|#|\nAnalytics Reporting Suite|data-analysis|2025|Python, SQL, Power BI|18+ shipped reports|A reporting workflow that turns raw business data into clear operational dashboards.|0|#|#|\nDeployment Automation Toolkit|infrastructure|2024|Docker, GitHub Actions, Linux|Faster releases|Reusable deployment scripts and CI checks for reliable project delivery.|0|#|#|",
+        'experience_eyebrow' => 'Work history',
+        'experience_title' => "Where I've built.",
         'work_history' => "DevStack Studio|Full Stack Developer|Independent / Contract|2023 - Present|Built WordPress, PHP, and JavaScript websites for clients; Created dashboards and business automation tools; Delivered maintainable themes and custom integrations\nData Projects|Data Analyst & Developer|Freelance|2022 - 2023|Prepared datasets for reporting and decision making; Built dashboards for tracking project and business metrics; Automated recurring reporting workflows\nWeb Support|Junior Web Developer|Contract|2021 - 2022|Maintained WordPress sites and fixed frontend bugs; Supported content updates and performance improvements; Helped convert designs into responsive pages",
+        'writing_eyebrow' => 'Writing',
+        'writing_title' => 'Thinking out loud.',
+        'writing_archive_label' => 'All articles',
         'writing' => "How I structure a portfolio theme|WordPress|Jul 1, 2026|5 min read|Notes on splitting a WordPress front page into maintainable template sections.|#|\nMaking dashboards easier to maintain|Engineering|Jun 12, 2026|6 min read|A practical look at turning hard-coded portfolio content into dashboard-managed fields.|#|\nWhat I learned from 18+ projects|Career|May 20, 2026|4 min read|Patterns, habits, and technical choices that helped across real client work.|#|",
+        'contact_eyebrow' => 'Get in touch',
+        'contact_title' => "Let's build something together.",
+        'contact_intro' => "I'm currently open to new opportunities, contract work, and technical collaboration.",
+        'contact_button_label' => 'Send message',
     ];
 }
 
 function ds_portfolio_option( $key ) {
     $defaults = ds_portfolio_default_content();
     return get_option( 'ds_portfolio_' . $key, $defaults[ $key ] ?? '' );
+}
+
+function ds_portfolio_rich_text( $key ) {
+    $content = ds_portfolio_option( $key );
+    if ( trim( $content ) === '' ) {
+        return '';
+    }
+    return wp_kses_post( apply_filters( 'the_content', $content ) );
 }
 
 function ds_clean_parts( $line, $limit = 0 ) {
@@ -378,6 +413,22 @@ function ds_get_manual_writing() {
     return $items;
 }
 
+function ds_get_about_cards() {
+    $rows = preg_split( '/\r\n|\r|\n/', ds_portfolio_option( 'about_cards' ) );
+    $items = [];
+    foreach ( $rows as $row ) {
+        if ( trim( $row ) === '' ) continue;
+        [ $title, $color, $icon, $desc ] = ds_clean_parts( $row, 4 );
+        $items[] = [
+            'title' => $title,
+            'color' => $color ?: 'accent',
+            'icon' => $icon ?: 'code',
+            'desc' => $desc,
+        ];
+    }
+    return $items;
+}
+
 function devstack_portfolio_admin_menu() {
     add_menu_page(
         __( 'DevStack CMS', 'devstack' ),
@@ -425,41 +476,136 @@ function devstack_save_portfolio_sections() {
 add_action( 'admin_post_devstack_save_portfolio_sections', 'devstack_save_portfolio_sections' );
 
 function devstack_portfolio_admin_page() {
-    $fields = [
-        'skills_categories' => [
+    $sections = [
+        'hero' => [
+            'title' => __( 'Hero', 'devstack' ),
+            'eyebrow' => __( 'Intro Section', 'devstack' ),
+            'help' => __( 'Hero identity still comes from Identity, but the visible label and buttons are managed here.', 'devstack' ),
+            'fields' => [
+                'hero_eyebrow' => [ 'label' => __( 'Status Label', 'devstack' ), 'type' => 'text' ],
+                'hero_primary_cta' => [ 'label' => __( 'Primary Button Label', 'devstack' ), 'type' => 'text' ],
+                'hero_contact_cta' => [ 'label' => __( 'Contact Link Label', 'devstack' ), 'type' => 'text' ],
+            ],
+        ],
+        'about' => [
+            'title' => __( 'About', 'devstack' ),
+            'eyebrow' => __( 'About Section', 'devstack' ),
+            'help' => __( 'Use the rich text editor for the main about copy. Basic formatting, paragraphs, and links are supported.', 'devstack' ),
+            'fields' => [
+                'about_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'about_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'textarea', 'rows' => 2 ],
+                'about_body' => [ 'label' => __( 'About Body', 'devstack' ), 'type' => 'editor' ],
+                'about_status_label' => [ 'label' => __( 'Status Small Label', 'devstack' ), 'type' => 'text' ],
+                'about_status_value' => [ 'label' => __( 'Status Text', 'devstack' ), 'type' => 'text' ],
+                'about_cards' => [
+                    'label' => __( 'Capability Cards', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 4,
+                    'help' => __( 'Format: Title|color|icon|description. Icons available here: code, database, server.', 'devstack' ),
+                    'example' => 'Software Engineering|accent|code|WordPress, PHP, JavaScript, APIs.',
+                    'code' => true,
+                ],
+            ],
+        ],
+        'skills' => [
             'title' => __( 'Technical Skills', 'devstack' ),
             'eyebrow' => __( 'Skills Section', 'devstack' ),
-            'help' => __( 'One category per line: Category|color|skill, skill, skill', 'devstack' ),
-            'example' => 'Languages|accent|PHP, JavaScript, SQL',
-            'rows' => 7,
+            'help' => __( 'Edit the heading and each skill group. One group per line.', 'devstack' ),
+            'fields' => [
+                'skills_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'skills_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'skills_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
+                'skills_categories' => [
+                    'label' => __( 'Skill Groups', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 7,
+                    'help' => __( 'Format: Category|color|skill, skill, skill', 'devstack' ),
+                    'example' => 'Languages|accent|PHP, JavaScript, SQL',
+                    'code' => true,
+                ],
+            ],
         ],
-        'skills_proficiency' => [
-            'title' => __( 'Skill Proficiency', 'devstack' ),
-            'eyebrow' => __( 'Skills Bars', 'devstack' ),
-            'help' => __( 'One skill per line: Skill name|percentage|color', 'devstack' ),
-            'example' => 'WordPress Development|88|accent',
-            'rows' => 6,
+        'proficiency' => [
+            'title' => __( 'Proficiency Dashboard', 'devstack' ),
+            'eyebrow' => __( 'Dashboard KPIs', 'devstack' ),
+            'help' => __( 'Manage the dashboard heading and proficiency metrics.', 'devstack' ),
+            'fields' => [
+                'proficiency_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'proficiency_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'proficiency_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
+                'skills_proficiency' => [
+                    'label' => __( 'Proficiency Rows', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 6,
+                    'help' => __( 'Format: Skill name|percentage|color', 'devstack' ),
+                    'example' => 'WordPress Development|88|accent',
+                    'code' => true,
+                ],
+            ],
         ],
-        'selected_work' => [
+        'projects' => [
             'title' => __( 'Selected Work', 'devstack' ),
             'eyebrow' => __( 'Projects Grid', 'devstack' ),
-            'help' => __( 'One project per line: Title|category|year|tech list|impact|description|featured 1/0|github url|live url|image url', 'devstack' ),
-            'example' => 'Portfolio Dashboard|software|2026|WordPress, PHP|Manual editing|A dashboard-managed portfolio.|1|#|#|',
-            'rows' => 8,
+            'help' => __( 'Manage section labels and project cards. One project per line.', 'devstack' ),
+            'fields' => [
+                'projects_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'projects_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'projects_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
+                'selected_work' => [
+                    'label' => __( 'Project Cards', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 8,
+                    'help' => __( 'Format: Title|category|year|tech list|impact|description|featured 1/0|github url|live url|image url', 'devstack' ),
+                    'example' => 'Portfolio Dashboard|software|2026|WordPress, PHP|Manual editing|A dashboard-managed portfolio.|1|#|#|',
+                    'code' => true,
+                ],
+            ],
         ],
-        'work_history' => [
-            'title' => __( 'Work History', 'devstack' ),
+        'experience' => [
+            'title' => __( 'Experience', 'devstack' ),
             'eyebrow' => __( 'Experience Tabs', 'devstack' ),
-            'help' => __( 'One role per line: Short tab label|role|company|period|bullet; bullet; bullet', 'devstack' ),
-            'example' => 'Studio|Full Stack Developer|Contract|2023 - Present|Built WordPress sites; Created dashboards',
-            'rows' => 7,
+            'help' => __( 'Manage section labels and work history tab content.', 'devstack' ),
+            'fields' => [
+                'experience_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'experience_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'work_history' => [
+                    'label' => __( 'Work History Rows', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 7,
+                    'help' => __( 'Format: Short tab label|role|company|period|bullet; bullet; bullet', 'devstack' ),
+                    'example' => 'Studio|Full Stack Developer|Contract|2023 - Present|Built WordPress sites; Created dashboards',
+                    'code' => true,
+                ],
+            ],
         ],
         'writing' => [
             'title' => __( 'Writing', 'devstack' ),
             'eyebrow' => __( 'Writing Cards', 'devstack' ),
-            'help' => __( 'One article per line: Title|category|date|read time|excerpt|url|image url', 'devstack' ),
-            'example' => 'How I build portfolio themes|WordPress|Jul 1, 2026|5 min read|Short excerpt.|#|',
-            'rows' => 7,
+            'help' => __( 'Manage section labels and manually featured writing cards.', 'devstack' ),
+            'fields' => [
+                'writing_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'writing_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'writing_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
+                'writing' => [
+                    'label' => __( 'Writing Cards', 'devstack' ),
+                    'type' => 'textarea',
+                    'rows' => 7,
+                    'help' => __( 'Format: Title|category|date|read time|excerpt|url|image url', 'devstack' ),
+                    'example' => 'How I build portfolio themes|WordPress|Jul 1, 2026|5 min read|Short excerpt.|#|',
+                    'code' => true,
+                ],
+            ],
+        ],
+        'contact' => [
+            'title' => __( 'Contact', 'devstack' ),
+            'eyebrow' => __( 'Get In Touch', 'devstack' ),
+            'help' => __( 'Manage the visible contact section labels. Contact links still use Identity social fields.', 'devstack' ),
+            'fields' => [
+                'contact_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'contact_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'contact_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
+                'contact_button_label' => [ 'label' => __( 'Submit Button Label', 'devstack' ), 'type' => 'text' ],
+            ],
         ],
     ];
 
@@ -641,10 +787,32 @@ function devstack_portfolio_admin_page() {
             margin: 0 0 12px;
             padding: 10px 12px;
         }
+        .ds-admin-field {
+            margin-bottom: 18px;
+        }
+        .ds-admin-field:last-child {
+            margin-bottom: 0;
+        }
+        .ds-admin-field label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+        .ds-admin-field .description {
+            margin: 8px 0 0;
+        }
+        .ds-admin-input {
+            border-radius: 6px;
+            min-height: 38px;
+        }
         .ds-admin-textarea {
             border-radius: 6px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             min-height: 150px;
+        }
+        .ds-admin-textarea.is-plain {
+            font-family: inherit;
+            min-height: 90px;
         }
         .ds-admin-save {
             background: #fff;
@@ -701,22 +869,56 @@ function devstack_portfolio_admin_page() {
             <?php wp_nonce_field( 'devstack_portfolio_sections' ); ?>
             <div class="ds-admin-grid">
                 <nav class="ds-admin-nav" aria-label="<?php esc_attr_e( 'Portfolio CMS sections', 'devstack' ); ?>">
-                    <?php foreach ( $fields as $key => $field ) : ?>
-                        <a href="#ds-field-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $field['title'] ); ?></a>
+                    <?php foreach ( $sections as $key => $section ) : ?>
+                        <a href="#ds-section-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $section['title'] ); ?></a>
                     <?php endforeach; ?>
                 </nav>
 
                 <div>
-                    <?php foreach ( $fields as $key => $field ) : ?>
-                        <section class="ds-admin-card" id="ds-field-<?php echo esc_attr( $key ); ?>">
+                    <?php foreach ( $sections as $section_key => $section ) : ?>
+                        <section class="ds-admin-card" id="ds-section-<?php echo esc_attr( $section_key ); ?>">
                             <div class="ds-admin-card-head">
-                                <p class="ds-admin-eyebrow"><?php echo esc_html( $field['eyebrow'] ); ?></p>
-                                <h2><?php echo esc_html( $field['title'] ); ?></h2>
-                                <p class="ds-admin-help"><?php echo esc_html( $field['help'] ); ?></p>
+                                <p class="ds-admin-eyebrow"><?php echo esc_html( $section['eyebrow'] ); ?></p>
+                                <h2><?php echo esc_html( $section['title'] ); ?></h2>
+                                <p class="ds-admin-help"><?php echo esc_html( $section['help'] ); ?></p>
                             </div>
                             <div class="ds-admin-card-body">
-                                <p class="ds-admin-example"><?php echo esc_html( $field['example'] ); ?></p>
-                                <textarea name="<?php echo esc_attr( $key ); ?>" rows="<?php echo esc_attr( $field['rows'] ); ?>" class="large-text code ds-admin-textarea"><?php echo esc_textarea( ds_portfolio_option( $key ) ); ?></textarea>
+                                <?php foreach ( $section['fields'] as $field_key => $field ) : ?>
+                                    <div class="ds-admin-field">
+                                        <label for="<?php echo esc_attr( 'ds-field-' . $field_key ); ?>"><?php echo esc_html( $field['label'] ); ?></label>
+                                        <?php if ( ! empty( $field['example'] ) ) : ?>
+                                            <p class="ds-admin-example"><?php echo esc_html( $field['example'] ); ?></p>
+                                        <?php endif; ?>
+                                        <?php if ( ! empty( $field['help'] ) ) : ?>
+                                            <p class="description"><?php echo esc_html( $field['help'] ); ?></p>
+                                        <?php endif; ?>
+                                        <?php
+                                        $value = ds_portfolio_option( $field_key );
+                                        $type  = $field['type'] ?? 'text';
+                                        if ( $type === 'editor' ) {
+                                            wp_editor(
+                                                $value,
+                                                'ds_field_' . sanitize_key( $field_key ),
+                                                [
+                                                    'textarea_name' => $field_key,
+                                                    'textarea_rows' => 8,
+                                                    'media_buttons' => false,
+                                                    'teeny'         => true,
+                                                ]
+                                            );
+                                        } elseif ( $type === 'textarea' ) {
+                                            $classes = 'large-text ds-admin-textarea' . ( ! empty( $field['code'] ) ? ' code' : ' is-plain' );
+                                            ?>
+                                            <textarea id="<?php echo esc_attr( 'ds-field-' . $field_key ); ?>" name="<?php echo esc_attr( $field_key ); ?>" rows="<?php echo esc_attr( $field['rows'] ?? 4 ); ?>" class="<?php echo esc_attr( $classes ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
+                                            <?php
+                                        } else {
+                                            ?>
+                                            <input id="<?php echo esc_attr( 'ds-field-' . $field_key ); ?>" type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $field_key ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text ds-admin-input">
+                                            <?php
+                                        }
+                                        ?>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
                         </section>
                     <?php endforeach; ?>
@@ -750,7 +952,7 @@ function devstack_handle_contact() {
         wp_send_json_error( [ 'message' => 'Please enter a valid email address.' ] );
     }
 
-    $to      = get_option( 'admin_email' );
+    $to      = 'emmanuel1opiyo@gmail.com';
     $headers = [ 'Content-Type: text/html; charset=UTF-8', 'From: ' . sanitize_text_field( $name ) . ' <' . $email . '>', 'Reply-To: ' . $email ];
     $body  = '<h2>New message from your portfolio</h2>';
     $body .= '<p><strong>Name:</strong> ' . esc_html( $name ) . '</p>';

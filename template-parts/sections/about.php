@@ -2,10 +2,17 @@
 /**
  * About section.
  */
+$about_cards = ds_get_about_cards();
+$about_tones = [
+    'accent' => [ 'border' => 'hover:border-accent', 'bg' => 'bg-accent-light', 'text' => 'text-accent' ],
+    'amber'  => [ 'border' => 'hover:border-amber', 'bg' => 'bg-amber-light', 'text' => 'text-amber' ],
+    'green'  => [ 'border' => 'hover:border-green', 'bg' => 'bg-green-light', 'text' => 'text-green' ],
+    'ink'    => [ 'border' => 'hover:border-ink', 'bg' => 'bg-surface2', 'text' => 'text-ink' ],
+];
 ?>
-<section id="about" class="py-24 border-t border-border">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-16 items-start">
+<section id="about" class="py-14 sm:py-16 lg:py-20 border-t border-border bg-bg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12 items-start">
             <div class="ds-reveal">
                 <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface2 border border-border">
                     <?php if ( has_post_thumbnail( get_option( 'page_on_front' ) ) ) : ?>
@@ -20,47 +27,32 @@
                 <div class="mt-4 flex items-center gap-3 bg-surface border border-border rounded-xl px-4 py-3 shadow-soft">
                     <span class="ds-pulse"></span>
                     <div>
-                        <div class="font-mono text-[10px] text-inkfaint uppercase tracking-wide">Currently</div>
-                        <div class="font-display font-semibold text-sm text-ink">Open to work</div>
+                        <div class="font-mono text-[10px] text-inkfaint uppercase tracking-wide"><?php echo esc_html( ds_portfolio_option( 'about_status_label' ) ); ?></div>
+                        <div class="font-display font-semibold text-sm text-ink"><?php echo esc_html( ds_portfolio_option( 'about_status_value' ) ); ?></div>
                     </div>
                 </div>
             </div>
 
             <div class="ds-reveal" style="transition-delay:.08s">
                 <div class="inline-flex items-center gap-2 font-mono text-xs text-accent mb-4">
-                    <span class="w-5 h-px bg-accent"></span> About me
+                    <span class="w-5 h-px bg-accent"></span> <?php echo esc_html( ds_portfolio_option( 'about_eyebrow' ) ); ?>
                 </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink mb-6 leading-tight">Engineer, analyst,<br>infrastructure builder.</h2>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink mb-5 leading-tight"><?php echo nl2br( esc_html( ds_portfolio_option( 'about_title' ) ) ); ?></h2>
 
-                <div class="space-y-4 text-inkmuted leading-relaxed mb-10">
-                    <?php
-                    $about_page = get_page_by_path( 'about' );
-                    if ( $about_page && ! empty( $about_page->post_content ) ) :
-                        echo wp_kses_post( apply_filters( 'the_content', $about_page->post_content ) );
-                    else :
-                        ?>
-                        <p>I'm a developer with <?php echo esc_html( ds_get( 'ds_years_exp', '3' ) ); ?>+ years of hands-on experience building practical web systems, dashboards, and automations.</p>
-                        <p>My work spans WordPress themes, custom PHP features, JavaScript interfaces, reporting workflows, and infrastructure that keeps projects maintainable after launch.</p>
-                        <p>I care about clean execution: fast pages, editable content, clear admin workflows, and code that is easy to return to.</p>
-                    <?php endif; ?>
+                <div class="space-y-3 text-inkmuted leading-relaxed mb-8">
+                    <?php echo ds_portfolio_rich_text( 'about_body' ); ?>
                 </div>
 
                 <div class="grid sm:grid-cols-3 gap-4">
-                    <div class="bg-surface border border-border rounded-xl p-5 hover:border-accent transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-accent-light flex items-center justify-center text-accent mb-3"><?php echo ds_icon( 'code', 'w-4.5 h-4.5' ); ?></div>
-                        <div class="font-display font-semibold text-sm text-ink mb-1.5">Software Engineering</div>
-                        <p class="text-xs text-inkfaint leading-relaxed">WordPress, PHP, JavaScript, APIs, and maintainable frontend builds.</p>
-                    </div>
-                    <div class="bg-surface border border-border rounded-xl p-5 hover:border-amber transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-amber-light flex items-center justify-center text-amber mb-3"><?php echo ds_icon( 'database', 'w-4.5 h-4.5' ); ?></div>
-                        <div class="font-display font-semibold text-sm text-ink mb-1.5">Data Analysis</div>
-                        <p class="text-xs text-inkfaint leading-relaxed">Dashboards, reporting, SQL workflows, and business visibility.</p>
-                    </div>
-                    <div class="bg-surface border border-border rounded-xl p-5 hover:border-green transition-colors">
-                        <div class="w-9 h-9 rounded-lg bg-green-light flex items-center justify-center text-green mb-3"><?php echo ds_icon( 'server', 'w-4.5 h-4.5' ); ?></div>
-                        <div class="font-display font-semibold text-sm text-ink mb-1.5">Infrastructure</div>
-                        <p class="text-xs text-inkfaint leading-relaxed">Deployment, hosting, CI/CD, performance, and uptime habits.</p>
-                    </div>
+                    <?php foreach ( $about_cards as $card ) :
+                        $tone = $about_tones[ $card['color'] ] ?? $about_tones['accent'];
+                    ?>
+                        <div class="bg-surface border border-border rounded-xl p-5 <?php echo esc_attr( $tone['border'] ); ?> transition-colors">
+                            <div class="w-9 h-9 rounded-lg <?php echo esc_attr( $tone['bg'] . ' ' . $tone['text'] ); ?> flex items-center justify-center mb-3"><?php echo ds_icon( $card['icon'], 'w-4.5 h-4.5' ); ?></div>
+                            <div class="font-display font-semibold text-sm text-ink mb-1.5"><?php echo esc_html( $card['title'] ); ?></div>
+                            <p class="text-xs text-inkfaint leading-relaxed"><?php echo esc_html( $card['desc'] ); ?></p>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>

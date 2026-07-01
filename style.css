@@ -34,7 +34,7 @@ Tags: portfolio, light, one-page, custom-colors, custom-menu, featured-images, f
                  monitor / status page, grounding the data+infra angle.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
   --bg:           #FAFAF8;
@@ -52,7 +52,7 @@ Tags: portfolio, light, one-page, custom-colors, custom-menu, featured-images, f
   --accent-3:     #059669;
   --accent-3-light: #E7F7F1;
 
-  --font-display: 'Space Grotesk', sans-serif;
+  --font-display: 'Sora', sans-serif;
   --font-body:    'Plus Jakarta Sans', sans-serif;
   --font-mono:    'JetBrains Mono', monospace;
 }
@@ -69,7 +69,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); color: var(--ink); }
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
 
 ::selection { background: var(--accent-light); color: var(--accent); }
 
@@ -147,9 +151,9 @@ img { max-width: 100%; height: auto; display: block; }
 /* === Skill dashboard === */
 .ds-skill-dashboard {
   background:
-    linear-gradient(135deg, rgba(255,255,255,.92), rgba(250,250,248,.74)),
     radial-gradient(circle at 0 0, rgba(37,99,235,.11), transparent 34%),
-    radial-gradient(circle at 100% 0, rgba(5,150,105,.1), transparent 32%);
+    radial-gradient(circle at 100% 0, rgba(5,150,105,.1), transparent 32%),
+    linear-gradient(135deg, #FFFFFF, #FAFAF8);
 }
 
 .ds-skill-meter {
@@ -174,6 +178,118 @@ img { max-width: 100%; height: auto; display: block; }
   font-variant-numeric: tabular-nums;
 }
 
+/* === Layered section rhythm === */
+#main {
+  isolation: isolate;
+}
+
+#main > section {
+  background-color: var(--bg);
+  position: relative;
+  transform: translateY(var(--stack-lift, 0)) scale(var(--stack-scale, 1));
+  transform-origin: top center;
+  transition: border-radius .25s ease, box-shadow .25s ease;
+  will-change: transform;
+  z-index: 1;
+}
+
+#skills,
+#blog {
+  background-color: var(--surface-2);
+}
+
+#proficiency,
+#about,
+#projects,
+#experience,
+#contact {
+  background-color: var(--bg);
+}
+
+#hero {
+  background-color: var(--bg);
+}
+
+#main > section + section {
+  margin-top: -3.75rem;
+  border-radius: 28px 28px 0 0;
+  box-shadow:
+    0 -1px 0 rgba(26,34,56,.08),
+    0 -32px 72px rgba(26,34,56,.18);
+}
+
+#main > section.is-stacked {
+  box-shadow:
+    0 -1px 0 rgba(26,34,56,.12),
+    0 -36px 88px rgba(26,34,56,.24);
+}
+
+#main > section:nth-of-type(2) { z-index: 2; }
+#main > section:nth-of-type(3) { z-index: 3; }
+#main > section:nth-of-type(4) { z-index: 4; }
+#main > section:nth-of-type(5) { z-index: 5; }
+#main > section:nth-of-type(6) { z-index: 6; }
+#main > section:nth-of-type(7) { z-index: 7; }
+#main > section:nth-of-type(8) { z-index: 8; }
+#main > section:nth-of-type(9) { z-index: 9; }
+
+.ds-side-stack {
+  align-items: stretch;
+  gap: 0 !important;
+  padding: .35rem .35rem .65rem;
+  scrollbar-width: none;
+  scroll-padding-inline: .35rem;
+}
+
+.ds-side-stack::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-side-stack > * {
+  background: var(--surface) !important;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: -18px 0 32px rgba(26,34,56,.2);
+  min-width: max(44vw, max-content);
+  opacity: 1;
+  position: relative;
+  scroll-snap-align: start;
+}
+
+.ds-side-stack > * + * {
+  margin-left: -1.65rem;
+}
+
+.ds-side-stack > *:nth-child(1) { z-index: 5; }
+.ds-side-stack > *:nth-child(2) { z-index: 4; }
+.ds-side-stack > *:nth-child(3) { z-index: 3; }
+.ds-side-stack > *:nth-child(4) { z-index: 2; }
+.ds-side-stack > *:nth-child(5) { z-index: 1; }
+
+.ds-side-stack > *.is-active {
+  background: var(--accent-light) !important;
+  box-shadow:
+    -14px 0 30px rgba(26,34,56,.16),
+    0 12px 28px rgba(37,99,235,.2);
+  transform: translateY(-2px);
+  z-index: 8;
+}
+
+@media (min-width: 768px) {
+  .ds-side-stack > * {
+    background: transparent !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 0;
+    transform: none;
+  }
+
+  .ds-side-stack > * + * {
+    margin-left: -1px;
+  }
+}
+
 /* === Reveal-on-scroll === */
 .ds-reveal {
   opacity: 0;
@@ -185,6 +301,20 @@ img { max-width: 100%; height: auto; display: block; }
 @media (prefers-reduced-motion: reduce) {
   .ds-reveal { opacity: 1; transform: none; transition: none; }
   .ds-cursor, .ds-pulse::after { animation: none; }
+}
+
+@media (min-width: 768px) {
+  #main > section + section {
+    margin-top: -4.25rem;
+    border-radius: 34px 34px 0 0;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 740px) {
+  #main > section {
+    position: sticky;
+    top: 4.75rem;
+  }
 }
 
 @media (max-width: 640px) {
@@ -200,6 +330,15 @@ img { max-width: 100%; height: auto; display: block; }
 
   .post-content h2 { font-size: 1.35rem; }
   .post-content h3 { font-size: 1.15rem; }
+
+  h1 { font-size: clamp(2.25rem, 12vw, 3rem); }
+  h2 { font-size: clamp(1.8rem, 8vw, 2.3rem); }
+  h3 { font-size: clamp(1.1rem, 5vw, 1.35rem); }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  h1 { font-size: clamp(3rem, 7vw, 4.4rem); }
+  h2 { font-size: clamp(2.1rem, 4vw, 3rem); }
 }
 
 /* === Sticky header shadow state === */

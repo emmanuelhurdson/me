@@ -4,29 +4,29 @@
  */
 ?>
 <section id="hero" class="relative overflow-hidden ds-grid-bg">
-    <div class="max-w-6xl mx-auto px-6 pt-16 pb-24 md:pt-24 md:pb-32">
-        <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-16 items-center">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-16 md:pb-20">
+        <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 items-center">
             <div class="ds-reveal">
                 <div class="inline-flex items-center gap-2 font-mono text-xs text-accent bg-accent-light px-3 py-1.5 rounded-full mb-6">
                     <span class="ds-pulse"></span>
-                    <?php esc_html_e( 'Available for new opportunities', 'devstack' ); ?>
+                    <?php echo esc_html( ds_portfolio_option( 'hero_eyebrow' ) ); ?>
                 </div>
 
-                <h1 class="font-display font-bold text-[2.5rem] sm:text-5xl lg:text-[3.4rem] leading-[1.08] tracking-tight text-ink mb-5">
+                <h1 class="font-display font-bold text-[2.35rem] sm:text-5xl lg:text-[3.25rem] leading-[1.08] text-ink mb-4">
                     <?php echo esc_html( ds_get( 'ds_full_name', 'Alex Morgan' ) ); ?>
                 </h1>
 
-                <div class="font-mono text-lg sm:text-xl text-inkmuted mb-6 h-8">
+                <div class="font-mono text-base sm:text-lg text-inkmuted mb-5 h-8">
                     <span class="text-accent">&gt;</span> <span id="typed-role"></span><span class="ds-cursor"></span>
                 </div>
 
-                <p class="text-lg text-inkmuted leading-relaxed max-w-xl mb-9">
+                <p class="text-base sm:text-lg text-inkmuted leading-relaxed max-w-xl mb-7">
                     <?php echo esc_html( ds_get( 'ds_short_bio', 'I build systems that scale, dashboards that clarify, and websites that are easy to manage.' ) ); ?>
                 </p>
 
-                <div class="flex flex-wrap items-center gap-3 mb-12">
+                <div class="flex flex-wrap items-center gap-3 mb-8">
                     <a href="#projects" class="inline-flex items-center gap-2 bg-ink text-bg text-sm font-medium px-5 py-3 rounded-xl hover:bg-accent transition-colors shadow-soft">
-                        <?php esc_html_e( 'View my work', 'devstack' ); ?> <?php echo ds_icon( 'arrow-right', 'w-4 h-4' ); ?>
+                        <?php echo esc_html( ds_portfolio_option( 'hero_primary_cta' ) ); ?> <?php echo ds_icon( 'arrow-right', 'w-4 h-4' ); ?>
                     </a>
                     <?php $resume = ds_get( 'ds_resume_url' ); ?>
                     <?php if ( $resume && $resume !== '#' ) : ?>
@@ -35,7 +35,7 @@
                         </a>
                     <?php endif; ?>
                     <a href="#contact" class="inline-flex items-center gap-2 text-sm font-medium text-inkmuted hover:text-ink px-2 py-3 transition-colors">
-                        <?php echo ds_icon( 'send', 'w-4 h-4' ); ?> <?php esc_html_e( 'Get in touch', 'devstack' ); ?>
+                        <?php echo ds_icon( 'send', 'w-4 h-4' ); ?> <?php echo esc_html( ds_portfolio_option( 'hero_contact_cta' ) ); ?>
                     </a>
                 </div>
 

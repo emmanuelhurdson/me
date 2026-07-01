@@ -1,12 +1,12 @@
-<section id="contact" class="py-24 border-t border-border">
-    <div class="max-w-6xl mx-auto px-6">
-        <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-16">
+<section id="contact" class="py-14 sm:py-16 lg:py-20 border-t border-border bg-bg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12">
             <div class="ds-reveal">
                 <div class="inline-flex items-center gap-2 font-mono text-xs text-accent mb-4">
-                    <span class="w-5 h-px bg-accent"></span> Get in touch
+                    <span class="w-5 h-px bg-accent"></span> <?php echo esc_html( ds_portfolio_option( 'contact_eyebrow' ) ); ?>
                 </div>
-                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink mb-5 leading-tight">Let's build something together.</h2>
-                <p class="text-inkmuted leading-relaxed mb-8">I'm currently open to new opportunities, contract work, and technical collaboration.</p>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink mb-5 leading-tight"><?php echo esc_html( ds_portfolio_option( 'contact_title' ) ); ?></h2>
+                <p class="text-inkmuted leading-relaxed mb-6"><?php echo esc_html( ds_portfolio_option( 'contact_intro' ) ); ?></p>
 
                 <div class="space-y-3">
                     <?php $email = ds_get( 'ds_email' ); ?>
@@ -66,7 +66,7 @@
 
                     <button type="submit" id="contact-submit" class="inline-flex items-center gap-2 bg-ink text-bg text-sm font-medium px-6 py-3.5 rounded-xl hover:bg-accent transition-colors shadow-soft disabled:opacity-60">
                         <?php echo ds_icon( 'send', 'w-4 h-4' ); ?>
-                        <span id="submit-text">Send message</span>
+                        <span id="submit-text" data-default-label="<?php echo esc_attr( ds_portfolio_option( 'contact_button_label' ) ); ?>"><?php echo esc_html( ds_portfolio_option( 'contact_button_label' ) ); ?></span>
                     </button>
 
                     <div id="form-feedback" role="alert" aria-live="polite" class="hidden font-mono text-sm px-4 py-3 rounded-xl"></div>
