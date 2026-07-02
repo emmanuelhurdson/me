@@ -7,9 +7,7 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
-  /* ============================================================
-     STICKY HEADER
-     ============================================================ */
+  // Sticky header state on scroll
   function initHeader() {
     const header = $('#site-header');
     if (!header) return;
@@ -18,17 +16,23 @@
     window.addEventListener('scroll', update, { passive: true });
   }
 
-  /* ============================================================
-     MOBILE NAV
-     ============================================================ */
+  // Mobile navigation open/close
   function initMobileNav() {
     const toggle = $('#mobile-nav-toggle');
     const close  = $('#mobile-nav-close');
     const nav    = $('#mobile-nav');
     if (!toggle || !nav) return;
 
-    const open  = () => { nav.classList.add('is-open'); toggle.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; };
-    const shut  = () => { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; };
+    const open = () => {
+      nav.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    };
+    const shut = () => {
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    };
 
     toggle.addEventListener('click', open);
     close && close.addEventListener('click', shut);
@@ -36,12 +40,10 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   }
 
-  /* ============================================================
-     SCROLL SPY — highlight active nav link
-     ============================================================ */
+  // Highlight the nav link matching the section currently in view
   function initScrollSpy() {
-    const sections  = $$('section[id]');
-    const navLinks  = $$('.ds-navlink');
+    const sections = $$('section[id]');
+    const navLinks = $$('.ds-navlink');
     if (!sections.length || !navLinks.length) return;
 
     const update = () => {
@@ -57,9 +59,7 @@
     window.addEventListener('scroll', update, { passive: true });
   }
 
-  /* ============================================================
-     TYPED ROLE TEXT
-     ============================================================ */
+  // Typing animation for the hero role text
   function initTyped() {
     const el = $('#typed-role');
     if (!el) return;
@@ -74,31 +74,36 @@
       const role = roles[rIdx];
       if (deleting) {
         el.textContent = role.slice(0, --cIdx);
-        if (cIdx === 0) { deleting = false; rIdx = (rIdx + 1) % roles.length; setTimeout(tick, PAUSE_START); }
-        else setTimeout(tick, SPEED_DEL);
+        if (cIdx === 0) {
+          deleting = false;
+          rIdx = (rIdx + 1) % roles.length;
+          setTimeout(tick, PAUSE_START);
+        } else {
+          setTimeout(tick, SPEED_DEL);
+        }
       } else {
         el.textContent = role.slice(0, ++cIdx);
-        if (cIdx === role.length) { deleting = true; setTimeout(tick, PAUSE_END); }
-        else setTimeout(tick, SPEED_TYPE);
+        if (cIdx === role.length) {
+          deleting = true;
+          setTimeout(tick, PAUSE_END);
+        } else {
+          setTimeout(tick, SPEED_TYPE);
+        }
       }
     }
     tick();
   }
 
-  /* ============================================================
-     PROFICIENCY BARS — animate on scroll into view
-     ============================================================ */
+  // Animate proficiency bars into view using IntersectionObserver
   function initBars() {
     const fills = $$('.ds-bar-fill[data-width]');
     if (!fills.length) return;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const el = entry.target;
-          requestAnimationFrame(() => { el.style.width = prefersReduced ? el.dataset.width : el.dataset.width; });
+          requestAnimationFrame(() => { el.style.width = el.dataset.width; });
           observer.unobserve(el);
         }
       });
@@ -107,12 +112,10 @@
     fills.forEach(f => observer.observe(f));
   }
 
-  /* ============================================================
-     PROJECT FILTER
-     ============================================================ */
+  // Filter project cards by category
   function initProjectFilter() {
-    const btns  = $$('.filter-btn');
-    const grid  = $('#projects-grid');
+    const btns = $$('.filter-btn');
+    const grid = $('#projects-grid');
     if (!btns.length || !grid) return;
 
     const ON  = ['bg-ink', 'text-bg', 'border-ink'];
@@ -141,16 +144,14 @@
           } else {
             card.style.opacity = '0';
             card.style.transform = 'scale(0.97)';
-            setTimeout(() => { if (card.dataset.category !== filter && filter !== 'all') card.style.display = 'none'; }, 260);
+            setTimeout(() => { card.style.display = 'none'; }, 260);
           }
         });
       });
     });
   }
 
-  /* ============================================================
-     EXPERIENCE TABS
-     ============================================================ */
+  // Experience section tabs, with arrow-key navigation
   function initExpTabs() {
     const tabs   = $$('.exp-tab');
     const panels = $$('.exp-panel');
@@ -183,25 +184,30 @@
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => activate(tab));
       tab.addEventListener('keydown', e => {
+        const next = tabs[(i + 1) % tabs.length];
+        const prev = tabs[(i - 1 + tabs.length) % tabs.length];
+
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          e.preventDefault(); activate(tabs[(i + 1) % tabs.length]); tabs[(i + 1) % tabs.length].focus();
+          e.preventDefault();
+          activate(next);
+          next.focus();
         }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          e.preventDefault(); activate(tabs[(i - 1 + tabs.length) % tabs.length]); tabs[(i - 1 + tabs.length) % tabs.length].focus();
+          e.preventDefault();
+          activate(prev);
+          prev.focus();
         }
       });
     });
   }
 
-  /* ============================================================
-     CONTACT FORM (AJAX)
-     ============================================================ */
+  // Contact form submission via AJAX
   function initContactForm() {
-    const form   = $('#contact-form');
+    const form = $('#contact-form');
     if (!form) return;
-    const btn    = $('#contact-submit');
-    const label  = $('#submit-text');
-    const fb     = $('#form-feedback');
+    const btn   = $('#contact-submit');
+    const label = $('#submit-text');
+    const fb    = $('#form-feedback');
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -210,10 +216,17 @@
       const email   = $('#contact-email', form).value.trim();
       const message = $('#contact-message', form).value.trim();
 
-      if (!name || !email || !message) { showFeedback('Please fill in all required fields.', false); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFeedback('Please enter a valid email address.', false); return; }
+      if (!name || !email || !message) {
+        showFeedback('Please fill in all required fields.', false);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFeedback('Please enter a valid email address.', false);
+        return;
+      }
 
-      btn.disabled = true; label.textContent = 'Sending…';
+      btn.disabled = true;
+      label.textContent = 'Sending…';
 
       try {
         const res  = await fetch(window.DevStack?.ajaxUrl || '/wp-admin/admin-ajax.php', { method: 'POST', body: new FormData(form) });
@@ -223,7 +236,8 @@
       } catch {
         showFeedback('Network error. Please try again or email directly.', false);
       } finally {
-        btn.disabled = false; label.textContent = label.dataset.defaultLabel || 'Send message';
+        btn.disabled = false;
+        label.textContent = label.dataset.defaultLabel || 'Send message';
       }
     });
 
@@ -235,67 +249,7 @@
     }
   }
 
-  /* ============================================================
-     BACK TO TOP
-     ============================================================ */
-  function initBackToTop() {
-    const btn = $('#backToTop');
-    if (!btn) return;
-
-    window.addEventListener('scroll', () => {
-      const show = window.scrollY > 400;
-      btn.style.opacity       = show ? '1' : '0';
-      btn.style.transform     = show ? '' : 'translateY(8px)';
-      btn.style.pointerEvents = show ? 'auto' : 'none';
-    }, { passive: true });
-
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  }
-
-  /* ============================================================
-     SECTION STACKING — make sections visibly pile while scrolling
-     ============================================================ */
-  function initSectionStack() {
-    const sections = $$('#main > section');
-    if (sections.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let ticking = false;
-
-    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-    function update() {
-      const viewport = window.innerHeight || 1;
-      const isSmall = window.innerWidth < 768;
-      const trigger = Math.min(isSmall ? 170 : 140, viewport * (isSmall ? 0.22 : 0.18));
-
-      sections.forEach((section, index) => {
-        const rect = section.getBoundingClientRect();
-        const progress = index === sections.length - 1 ? 0 : clamp((trigger - rect.top) / (viewport * (isSmall ? 0.58 : 0.66)), 0, 1);
-        const scale = 1 - progress * (isSmall ? 0.075 : 0.058);
-        const lift = -progress * (isSmall ? 38 : 30);
-
-        section.style.setProperty('--stack-scale', scale.toFixed(3));
-        section.style.setProperty('--stack-lift', `${lift.toFixed(1)}px`);
-        section.classList.toggle('is-stacked', progress > 0.08);
-      });
-
-      ticking = false;
-    }
-
-    function requestUpdate() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    }
-
-    update();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-  }
-
-  /* ============================================================
-     SMOOTH SCROLL
-     ============================================================ */
+  // Smooth scrolling for in-page anchor links
   function initSmoothScroll() {
     $$('a[href^="#"]').forEach(a => {
       a.addEventListener('click', e => {
@@ -307,9 +261,7 @@
     });
   }
 
-  /* ============================================================
-     REVEAL ON SCROLL
-     ============================================================ */
+  // Fade/slide elements into view as they enter the viewport
   function initReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       $$('.ds-reveal').forEach(el => el.classList.add('is-visible'));
@@ -327,9 +279,6 @@
     $$('.ds-reveal').forEach(el => observer.observe(el));
   }
 
-  /* ============================================================
-     INIT
-     ============================================================ */
   document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initMobileNav();
@@ -339,8 +288,6 @@
     initProjectFilter();
     initExpTabs();
     initContactForm();
-    initBackToTop();
-    initSectionStack();
     initSmoothScroll();
     initReveal();
   });

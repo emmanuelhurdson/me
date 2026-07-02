@@ -1,4 +1,7 @@
-<?php $manual_posts = ds_get_manual_writing(); ?>
+<?php
+$manual_posts   = array_slice( ds_get_manual_writing(), 0, 3 );
+$writing_archive_url = ds_writing_archive_url();
+?>
 <section id="blog" class="py-14 sm:py-16 lg:py-20 bg-surface2 border-t border-border">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-8 sm:mb-10 ds-reveal">
@@ -8,16 +11,16 @@
                 </div>
                 <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink"><?php echo esc_html( ds_portfolio_option( 'writing_title' ) ); ?></h2>
             </div>
-            <?php if ( get_option( 'page_for_posts' ) ) : ?>
-                <a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ); ?>" class="inline-flex items-center gap-2 text-sm font-medium text-ink border border-border px-4 py-2.5 rounded-xl hover:border-ink transition-colors">
+            <?php if ( $writing_archive_url ) : ?>
+                <a href="<?php echo esc_url( $writing_archive_url ); ?>" class="inline-flex items-center gap-2 text-sm font-medium text-ink border border-border px-4 py-2.5 rounded-xl hover:border-ink transition-colors">
                     <?php echo esc_html( ds_portfolio_option( 'writing_archive_label' ) ); ?> <?php echo ds_icon( 'arrow-right', 'w-3.5 h-3.5' ); ?>
                 </a>
             <?php endif; ?>
         </div>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <?php foreach ( $manual_posts as $post_item ) : ?>
-                <article class="ds-reveal bg-surface border border-border rounded-2xl overflow-hidden hover:shadow-card hover:-translate-y-1 transition-all">
+            <?php foreach ( $manual_posts as $index => $post_item ) : ?>
+                <article class="ds-reveal <?php echo $index > 0 ? 'hidden sm:block' : ''; ?> bg-surface border border-border rounded-2xl overflow-hidden hover:shadow-card hover:-translate-y-1 transition-all">
                     <div class="aspect-[16/9] bg-surface2 overflow-hidden">
                         <?php if ( $post_item['image'] ) : ?>
                             <img src="<?php echo esc_url( $post_item['image'] ); ?>" alt="<?php echo esc_attr( $post_item['title'] ); ?>" class="w-full h-full object-cover">

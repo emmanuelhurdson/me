@@ -413,6 +413,64 @@ function ds_get_manual_writing() {
     return $items;
 }
 
+function ds_writing_archive_url() {
+    return add_query_arg( 'devstack_writing_archive', '1', home_url( '/' ) );
+}
+
+function devstack_render_manual_writing_archive() {
+    if ( ! isset( $_GET['devstack_writing_archive'] ) || $_GET['devstack_writing_archive'] !== '1' ) {
+        return;
+    }
+
+    $manual_posts = ds_get_manual_writing();
+
+    get_header();
+    ?>
+    <section class="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="inline-flex items-center gap-2 font-mono text-xs text-accent mb-4">
+            <span class="w-5 h-px bg-accent"></span> <?php echo esc_html( ds_portfolio_option( 'writing_eyebrow' ) ); ?>
+        </div>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl text-ink mb-10"><?php echo esc_html( ds_portfolio_option( 'writing_archive_label' ) ); ?></h1>
+
+        <?php if ( $manual_posts ) : ?>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <?php foreach ( $manual_posts as $post_item ) : ?>
+                    <article class="bg-surface border border-border rounded-2xl overflow-hidden hover:shadow-card hover:-translate-y-1 transition-all">
+                        <div class="aspect-[16/9] bg-surface2 overflow-hidden">
+                            <?php if ( $post_item['image'] ) : ?>
+                                <img src="<?php echo esc_url( $post_item['image'] ); ?>" alt="<?php echo esc_attr( $post_item['title'] ); ?>" class="w-full h-full object-cover">
+                            <?php else : ?>
+                                <div class="w-full h-full flex items-center justify-center font-mono text-xs text-inkfaint"><?php esc_html_e( 'Add image URL in dashboard', 'devstack' ); ?></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="p-6">
+                            <div class="font-mono text-xs text-accent uppercase tracking-wide mb-2"><?php echo esc_html( $post_item['category'] ); ?></div>
+                            <h2 class="font-display font-semibold text-base text-ink mb-2 leading-snug">
+                                <?php if ( $post_item['url'] && $post_item['url'] !== '#' ) : ?>
+                                    <a href="<?php echo esc_url( $post_item['url'] ); ?>" class="hover:text-accent transition-colors"><?php echo esc_html( $post_item['title'] ); ?></a>
+                                <?php else : ?>
+                                    <?php echo esc_html( $post_item['title'] ); ?>
+                                <?php endif; ?>
+                            </h2>
+                            <p class="text-sm text-inkmuted leading-relaxed mb-4"><?php echo esc_html( $post_item['excerpt'] ); ?></p>
+                            <div class="flex gap-4 font-mono text-[11px] text-inkfaint">
+                                <span class="flex items-center gap-1"><?php echo ds_icon( 'calendar', 'w-3 h-3' ); ?> <?php echo esc_html( $post_item['date'] ); ?></span>
+                                <span class="flex items-center gap-1"><?php echo ds_icon( 'clock', 'w-3 h-3' ); ?> <?php echo esc_html( $post_item['read'] ); ?></span>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php else : ?>
+            <p class="text-inkmuted"><?php esc_html_e( 'No writing has been added yet.', 'devstack' ); ?></p>
+        <?php endif; ?>
+    </section>
+    <?php
+    get_footer();
+    exit;
+}
+add_action( 'template_redirect', 'devstack_render_manual_writing_archive' );
+
 function ds_get_about_cards() {
     $rows = preg_split( '/\r\n|\r|\n/', ds_portfolio_option( 'about_cards' ) );
     $items = [];
@@ -459,6 +517,314 @@ function devstack_portfolio_admin_menu() {
 }
 add_action( 'admin_menu', 'devstack_portfolio_admin_menu' );
 
+function devstack_portfolio_editable_sections() {
+    return [
+        'skills' => [
+            'title' => __( 'Technical Skills', 'devstack' ),
+            'eyebrow' => __( 'Skill Matrix', 'devstack' ),
+            'help' => __( 'Shape the visible skills section. One skill group per line.', 'devstack' ),
+            'accent' => 'blue',
+            'fields' => [
+                'skills_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'skills_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'skills_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
+                'skills_categories' => [
+                    'label' => __( 'Skill Groups', 'devstack' ),
+                    'type' => 'repeater',
+                    'help' => __( 'Each group has its own title, accent color, and skill list.', 'devstack' ),
+                    'add_label' => __( 'Add Skill Group', 'devstack' ),
+                    'item_label' => __( 'Skill Group', 'devstack' ),
+                    'fields' => [
+                        'label' => [ 'label' => __( 'Group Title', 'devstack' ), 'type' => 'text', 'placeholder' => 'Languages' ],
+                        'color' => [ 'label' => __( 'Accent Color', 'devstack' ), 'type' => 'select', 'options' => [ 'accent' => 'Blue', 'amber' => 'Amber', 'green' => 'Green', 'ink' => 'Ink' ] ],
+                        'skills' => [ 'label' => __( 'Skills', 'devstack' ), 'type' => 'textarea', 'placeholder' => 'PHP, JavaScript, SQL' ],
+                    ],
+                ],
+            ],
+        ],
+        'projects' => [
+            'title' => __( 'Selected Work', 'devstack' ),
+            'eyebrow' => __( 'Project Cards', 'devstack' ),
+            'help' => __( 'Control the featured work grid. One project per line.', 'devstack' ),
+            'accent' => 'amber',
+            'fields' => [
+                'projects_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'projects_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'projects_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
+                'selected_work' => [
+                    'label' => __( 'Project Cards', 'devstack' ),
+                    'type' => 'repeater',
+                    'help' => __( 'Each selected work card gets separate fields for the visible content and links.', 'devstack' ),
+                    'add_label' => __( 'Add Project Card', 'devstack' ),
+                    'item_label' => __( 'Project Card', 'devstack' ),
+                    'fields' => [
+                        'title' => [ 'label' => __( 'Title', 'devstack' ), 'type' => 'text', 'placeholder' => 'Portfolio Dashboard' ],
+                        'category' => [ 'label' => __( 'Subtitle / Category', 'devstack' ), 'type' => 'select', 'options' => [ 'software' => 'Software', 'data-analysis' => 'Data & ML', 'infrastructure' => 'Infrastructure' ] ],
+                        'year' => [ 'label' => __( 'Year', 'devstack' ), 'type' => 'text', 'placeholder' => '2026' ],
+                        'tech' => [ 'label' => __( 'Tech Stack', 'devstack' ), 'type' => 'text', 'placeholder' => 'WordPress, PHP, Tailwind CSS' ],
+                        'impact' => [ 'label' => __( 'Impact Badge', 'devstack' ), 'type' => 'text', 'placeholder' => 'Manual content editing' ],
+                        'desc' => [ 'label' => __( 'Description', 'devstack' ), 'type' => 'textarea', 'placeholder' => 'A dashboard-managed portfolio.' ],
+                        'featured' => [ 'label' => __( 'Feature this card', 'devstack' ), 'type' => 'checkbox' ],
+                        'github' => [ 'label' => __( 'Code URL', 'devstack' ), 'type' => 'url', 'placeholder' => 'https://github.com/...' ],
+                        'live' => [ 'label' => __( 'Live URL', 'devstack' ), 'type' => 'url', 'placeholder' => 'https://...' ],
+                        'image' => [ 'label' => __( 'Image URL', 'devstack' ), 'type' => 'url', 'placeholder' => 'https://...' ],
+                    ],
+                ],
+            ],
+        ],
+        'experience' => [
+            'title' => __( 'Experience', 'devstack' ),
+            'eyebrow' => __( 'Work History', 'devstack' ),
+            'help' => __( 'Edit the experience tabs and their bullet points.', 'devstack' ),
+            'accent' => 'green',
+            'fields' => [
+                'experience_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'experience_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'work_history' => [
+                    'label' => __( 'Work History Rows', 'devstack' ),
+                    'type' => 'repeater',
+                    'help' => __( 'Each role has a tab label, title, organization, period, and bullet-point description.', 'devstack' ),
+                    'add_label' => __( 'Add Experience', 'devstack' ),
+                    'item_label' => __( 'Experience', 'devstack' ),
+                    'fields' => [
+                        'short' => [ 'label' => __( 'Tab Label', 'devstack' ), 'type' => 'text', 'placeholder' => 'Studio' ],
+                        'role' => [ 'label' => __( 'Title', 'devstack' ), 'type' => 'text', 'placeholder' => 'Full Stack Developer' ],
+                        'company' => [ 'label' => __( 'Subtitle / Company', 'devstack' ), 'type' => 'text', 'placeholder' => 'Independent / Contract' ],
+                        'period' => [ 'label' => __( 'Period', 'devstack' ), 'type' => 'text', 'placeholder' => '2023 - Present' ],
+                        'points' => [ 'label' => __( 'Description / Bullet Points', 'devstack' ), 'type' => 'textarea', 'placeholder' => 'Built WordPress sites; Created dashboards' ],
+                    ],
+                ],
+            ],
+        ],
+        'writing' => [
+            'title' => __( 'Writing', 'devstack' ),
+            'eyebrow' => __( 'Article Cards', 'devstack' ),
+            'help' => __( 'Manage manually featured writing cards.', 'devstack' ),
+            'accent' => 'ink',
+            'fields' => [
+                'writing_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
+                'writing_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
+                'writing_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
+                'writing' => [
+                    'label' => __( 'Writing Cards', 'devstack' ),
+                    'type' => 'repeater',
+                    'help' => __( 'Each writing card has a title, subtitle, description, URL, and optional image.', 'devstack' ),
+                    'add_label' => __( 'Add Writing Card', 'devstack' ),
+                    'item_label' => __( 'Writing Card', 'devstack' ),
+                    'fields' => [
+                        'title' => [ 'label' => __( 'Title', 'devstack' ), 'type' => 'text', 'placeholder' => 'How I structure a portfolio theme' ],
+                        'category' => [ 'label' => __( 'Subtitle / Category', 'devstack' ), 'type' => 'text', 'placeholder' => 'WordPress' ],
+                        'date' => [ 'label' => __( 'Date', 'devstack' ), 'type' => 'text', 'placeholder' => 'Jul 1, 2026' ],
+                        'read' => [ 'label' => __( 'Read Time', 'devstack' ), 'type' => 'text', 'placeholder' => '5 min read' ],
+                        'excerpt' => [ 'label' => __( 'Description', 'devstack' ), 'type' => 'textarea', 'placeholder' => 'Short article summary.' ],
+                        'url' => [ 'label' => __( 'Article URL', 'devstack' ), 'type' => 'url', 'placeholder' => 'https://...' ],
+                        'image' => [ 'label' => __( 'Image URL', 'devstack' ), 'type' => 'url', 'placeholder' => 'https://...' ],
+                    ],
+                ],
+            ],
+        ],
+    ];
+}
+
+function devstack_admin_repeater_items( $key ) {
+    if ( $key === 'skills_categories' ) {
+        return array_map(
+            function ( $item ) {
+                return [
+                    'label'  => $item['label'] ?? '',
+                    'color'  => $item['color'] ?? 'accent',
+                    'skills' => implode( ', ', $item['items'] ?? [] ),
+                ];
+            },
+            ds_get_skill_categories()
+        );
+    }
+
+    if ( $key === 'selected_work' ) {
+        return ds_get_manual_projects();
+    }
+
+    if ( $key === 'work_history' ) {
+        return array_map(
+            function ( $item ) {
+                return [
+                    'short'   => $item['short'] ?? '',
+                    'role'    => $item['role'] ?? '',
+                    'company' => $item['company'] ?? '',
+                    'period'  => $item['period'] ?? '',
+                    'points'  => implode( '; ', $item['points'] ?? [] ),
+                ];
+            },
+            ds_get_work_history()
+        );
+    }
+
+    if ( $key === 'writing' ) {
+        return ds_get_manual_writing();
+    }
+
+    return [];
+}
+
+function devstack_admin_clean_repeater_value( $value ) {
+    $value = sanitize_text_field( wp_unslash( (string) $value ) );
+    $value = str_replace( [ "\r", "\n", '|' ], [ ' ', ' ', '/' ], $value );
+    return trim( preg_replace( '/\s+/', ' ', $value ) );
+}
+
+function devstack_admin_clean_field_value( $value, $type ) {
+    $value = wp_unslash( (string) $value );
+
+    if ( $type === 'url' ) {
+        return esc_url_raw( $value );
+    }
+
+    if ( $type === 'textarea' ) {
+        return sanitize_textarea_field( $value );
+    }
+
+    if ( $type === 'editor' ) {
+        return wp_kses_post( $value );
+    }
+
+    return sanitize_text_field( $value );
+}
+
+function devstack_serialize_repeater_field( $key, $rows ) {
+    if ( ! is_array( $rows ) ) {
+        return '';
+    }
+
+    $lines = [];
+
+    foreach ( $rows as $row ) {
+        if ( ! is_array( $row ) ) {
+            continue;
+        }
+
+        $clean = [];
+        foreach ( $row as $field_key => $value ) {
+            $clean[ $field_key ] = devstack_admin_clean_repeater_value( $value );
+        }
+
+        if ( $key === 'skills_categories' ) {
+            if ( empty( $clean['label'] ) && empty( $clean['skills'] ) ) {
+                continue;
+            }
+            $lines[] = implode( '|', [
+                $clean['label'] ?? '',
+                $clean['color'] ?? 'accent',
+                $clean['skills'] ?? '',
+            ] );
+        } elseif ( $key === 'selected_work' ) {
+            if ( empty( $clean['title'] ) && empty( $clean['desc'] ) ) {
+                continue;
+            }
+            $lines[] = implode( '|', [
+                $clean['title'] ?? '',
+                $clean['category'] ?? 'software',
+                $clean['year'] ?? '',
+                $clean['tech'] ?? '',
+                $clean['impact'] ?? '',
+                $clean['desc'] ?? '',
+                ! empty( $clean['featured'] ) ? '1' : '0',
+                $clean['github'] ?? '',
+                $clean['live'] ?? '',
+                $clean['image'] ?? '',
+            ] );
+        } elseif ( $key === 'work_history' ) {
+            if ( empty( $clean['role'] ) && empty( $clean['company'] ) && empty( $clean['points'] ) ) {
+                continue;
+            }
+            $lines[] = implode( '|', [
+                $clean['short'] ?? '',
+                $clean['role'] ?? '',
+                $clean['company'] ?? '',
+                $clean['period'] ?? '',
+                $clean['points'] ?? '',
+            ] );
+        } elseif ( $key === 'writing' ) {
+            if ( empty( $clean['title'] ) && empty( $clean['excerpt'] ) ) {
+                continue;
+            }
+            $lines[] = implode( '|', [
+                $clean['title'] ?? '',
+                $clean['category'] ?? '',
+                $clean['date'] ?? '',
+                $clean['read'] ?? '',
+                $clean['excerpt'] ?? '',
+                $clean['url'] ?? '',
+                $clean['image'] ?? '',
+            ] );
+        }
+    }
+
+    return implode( "\n", $lines );
+}
+
+function devstack_render_admin_repeater_field( $field_key, $field ) {
+    $items = devstack_admin_repeater_items( $field_key );
+    if ( empty( $items ) ) {
+        $items = [ [] ];
+    }
+
+    $render_row = function ( $item, $index, $is_template = false ) use ( $field_key, $field ) {
+        $row_id = 'ds-repeater-' . sanitize_key( $field_key ) . '-' . $index;
+        ?>
+        <div class="ds-admin-repeater-item">
+            <div class="ds-admin-repeater-head">
+                <strong><?php echo esc_html( $field['item_label'] ?? __( 'Item', 'devstack' ) ); ?></strong>
+                <button type="button" class="button-link-delete ds-admin-repeater-remove"><?php esc_html_e( 'Remove', 'devstack' ); ?></button>
+            </div>
+            <div class="ds-admin-repeater-grid">
+                <?php foreach ( $field['fields'] as $sub_key => $sub_field ) :
+                    $name  = 'ds_repeater[' . $field_key . '][' . $index . '][' . $sub_key . ']';
+                    $id    = $row_id . '-' . sanitize_key( $sub_key );
+                    $type  = $sub_field['type'] ?? 'text';
+                    $value = html_entity_decode( (string) ( $item[ $sub_key ] ?? '' ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+                    $wide  = in_array( $type, [ 'textarea', 'url' ], true ) || in_array( $sub_key, [ 'title', 'role', 'tech', 'points', 'excerpt', 'desc', 'skills', 'image' ], true );
+                    ?>
+                    <div class="ds-admin-subfield <?php echo $wide ? 'is-wide' : ''; ?>">
+                        <?php if ( $type !== 'checkbox' ) : ?>
+                            <label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $sub_field['label'] ); ?></label>
+                        <?php endif; ?>
+                        <?php if ( $type === 'textarea' ) : ?>
+                            <textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" rows="3" class="large-text ds-admin-textarea is-plain" placeholder="<?php echo esc_attr( $sub_field['placeholder'] ?? '' ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
+                        <?php elseif ( $type === 'select' ) : ?>
+                            <select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" class="ds-admin-input">
+                                <?php foreach ( $sub_field['options'] as $option_value => $option_label ) : ?>
+                                    <option value="<?php echo esc_attr( $option_value ); ?>" <?php selected( $value ?: array_key_first( $sub_field['options'] ), $option_value ); ?>><?php echo esc_html( $option_label ); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        <?php elseif ( $type === 'checkbox' ) : ?>
+                            <label class="ds-admin-check">
+                                <input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $name ); ?>" value="1" <?php checked( $value, '1' ); ?>>
+                                <span><?php echo esc_html( $sub_field['label'] ); ?></span>
+                            </label>
+                        <?php else : ?>
+                            <input id="<?php echo esc_attr( $id ); ?>" type="<?php echo esc_attr( $type ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>" class="regular-text ds-admin-input" placeholder="<?php echo esc_attr( $sub_field['placeholder'] ?? '' ); ?>">
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php
+    };
+    ?>
+    <div class="ds-admin-repeater" data-repeater="<?php echo esc_attr( $field_key ); ?>">
+        <div class="ds-admin-repeater-items">
+            <?php foreach ( $items as $index => $item ) : ?>
+                <?php $render_row( $item, $index ); ?>
+            <?php endforeach; ?>
+        </div>
+        <template class="ds-admin-repeater-template">
+            <?php $render_row( [], '__INDEX__', true ); ?>
+        </template>
+        <button type="button" class="button button-secondary ds-admin-repeater-add"><?php echo esc_html( $field['add_label'] ?? __( 'Add Item', 'devstack' ) ); ?></button>
+    </div>
+    <?php
+}
+
 function devstack_save_portfolio_sections() {
     if ( ! current_user_can( 'edit_theme_options' ) ) {
         wp_die( esc_html__( 'You do not have permission to edit portfolio sections.', 'devstack' ) );
@@ -466,8 +832,15 @@ function devstack_save_portfolio_sections() {
 
     check_admin_referer( 'devstack_portfolio_sections' );
 
-    foreach ( array_keys( ds_portfolio_default_content() ) as $key ) {
-        update_option( 'ds_portfolio_' . $key, wp_kses_post( wp_unslash( $_POST[ $key ] ?? '' ) ) );
+    foreach ( devstack_portfolio_editable_sections() as $section ) {
+        foreach ( $section['fields'] as $key => $field ) {
+            if ( ( $field['type'] ?? 'text' ) === 'repeater' ) {
+                $rows = $_POST['ds_repeater'][ $key ] ?? [];
+                update_option( 'ds_portfolio_' . $key, devstack_serialize_repeater_field( $key, $rows ) );
+            } else {
+                update_option( 'ds_portfolio_' . $key, devstack_admin_clean_field_value( $_POST[ $key ] ?? '', $field['type'] ?? 'text' ) );
+            }
+        }
     }
 
     wp_safe_redirect( add_query_arg( [ 'page' => 'devstack-portfolio-sections', 'updated' => 'true' ], admin_url( 'admin.php' ) ) );
@@ -476,138 +849,7 @@ function devstack_save_portfolio_sections() {
 add_action( 'admin_post_devstack_save_portfolio_sections', 'devstack_save_portfolio_sections' );
 
 function devstack_portfolio_admin_page() {
-    $sections = [
-        'hero' => [
-            'title' => __( 'Hero', 'devstack' ),
-            'eyebrow' => __( 'Intro Section', 'devstack' ),
-            'help' => __( 'Hero identity still comes from Identity, but the visible label and buttons are managed here.', 'devstack' ),
-            'fields' => [
-                'hero_eyebrow' => [ 'label' => __( 'Status Label', 'devstack' ), 'type' => 'text' ],
-                'hero_primary_cta' => [ 'label' => __( 'Primary Button Label', 'devstack' ), 'type' => 'text' ],
-                'hero_contact_cta' => [ 'label' => __( 'Contact Link Label', 'devstack' ), 'type' => 'text' ],
-            ],
-        ],
-        'about' => [
-            'title' => __( 'About', 'devstack' ),
-            'eyebrow' => __( 'About Section', 'devstack' ),
-            'help' => __( 'Use the rich text editor for the main about copy. Basic formatting, paragraphs, and links are supported.', 'devstack' ),
-            'fields' => [
-                'about_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'about_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'textarea', 'rows' => 2 ],
-                'about_body' => [ 'label' => __( 'About Body', 'devstack' ), 'type' => 'editor' ],
-                'about_status_label' => [ 'label' => __( 'Status Small Label', 'devstack' ), 'type' => 'text' ],
-                'about_status_value' => [ 'label' => __( 'Status Text', 'devstack' ), 'type' => 'text' ],
-                'about_cards' => [
-                    'label' => __( 'Capability Cards', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 4,
-                    'help' => __( 'Format: Title|color|icon|description. Icons available here: code, database, server.', 'devstack' ),
-                    'example' => 'Software Engineering|accent|code|WordPress, PHP, JavaScript, APIs.',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'skills' => [
-            'title' => __( 'Technical Skills', 'devstack' ),
-            'eyebrow' => __( 'Skills Section', 'devstack' ),
-            'help' => __( 'Edit the heading and each skill group. One group per line.', 'devstack' ),
-            'fields' => [
-                'skills_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'skills_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'skills_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
-                'skills_categories' => [
-                    'label' => __( 'Skill Groups', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 7,
-                    'help' => __( 'Format: Category|color|skill, skill, skill', 'devstack' ),
-                    'example' => 'Languages|accent|PHP, JavaScript, SQL',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'proficiency' => [
-            'title' => __( 'Proficiency Dashboard', 'devstack' ),
-            'eyebrow' => __( 'Dashboard KPIs', 'devstack' ),
-            'help' => __( 'Manage the dashboard heading and proficiency metrics.', 'devstack' ),
-            'fields' => [
-                'proficiency_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'proficiency_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'proficiency_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
-                'skills_proficiency' => [
-                    'label' => __( 'Proficiency Rows', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 6,
-                    'help' => __( 'Format: Skill name|percentage|color', 'devstack' ),
-                    'example' => 'WordPress Development|88|accent',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'projects' => [
-            'title' => __( 'Selected Work', 'devstack' ),
-            'eyebrow' => __( 'Projects Grid', 'devstack' ),
-            'help' => __( 'Manage section labels and project cards. One project per line.', 'devstack' ),
-            'fields' => [
-                'projects_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'projects_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'projects_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
-                'selected_work' => [
-                    'label' => __( 'Project Cards', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 8,
-                    'help' => __( 'Format: Title|category|year|tech list|impact|description|featured 1/0|github url|live url|image url', 'devstack' ),
-                    'example' => 'Portfolio Dashboard|software|2026|WordPress, PHP|Manual editing|A dashboard-managed portfolio.|1|#|#|',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'experience' => [
-            'title' => __( 'Experience', 'devstack' ),
-            'eyebrow' => __( 'Experience Tabs', 'devstack' ),
-            'help' => __( 'Manage section labels and work history tab content.', 'devstack' ),
-            'fields' => [
-                'experience_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'experience_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'work_history' => [
-                    'label' => __( 'Work History Rows', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 7,
-                    'help' => __( 'Format: Short tab label|role|company|period|bullet; bullet; bullet', 'devstack' ),
-                    'example' => 'Studio|Full Stack Developer|Contract|2023 - Present|Built WordPress sites; Created dashboards',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'writing' => [
-            'title' => __( 'Writing', 'devstack' ),
-            'eyebrow' => __( 'Writing Cards', 'devstack' ),
-            'help' => __( 'Manage section labels and manually featured writing cards.', 'devstack' ),
-            'fields' => [
-                'writing_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'writing_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'writing_archive_label' => [ 'label' => __( 'Archive Link Label', 'devstack' ), 'type' => 'text' ],
-                'writing' => [
-                    'label' => __( 'Writing Cards', 'devstack' ),
-                    'type' => 'textarea',
-                    'rows' => 7,
-                    'help' => __( 'Format: Title|category|date|read time|excerpt|url|image url', 'devstack' ),
-                    'example' => 'How I build portfolio themes|WordPress|Jul 1, 2026|5 min read|Short excerpt.|#|',
-                    'code' => true,
-                ],
-            ],
-        ],
-        'contact' => [
-            'title' => __( 'Contact', 'devstack' ),
-            'eyebrow' => __( 'Get In Touch', 'devstack' ),
-            'help' => __( 'Manage the visible contact section labels. Contact links still use Identity social fields.', 'devstack' ),
-            'fields' => [
-                'contact_eyebrow' => [ 'label' => __( 'Eyebrow Label', 'devstack' ), 'type' => 'text' ],
-                'contact_title' => [ 'label' => __( 'Heading', 'devstack' ), 'type' => 'text' ],
-                'contact_intro' => [ 'label' => __( 'Intro Copy', 'devstack' ), 'type' => 'textarea', 'rows' => 3 ],
-                'contact_button_label' => [ 'label' => __( 'Submit Button Label', 'devstack' ), 'type' => 'text' ],
-            ],
-        ],
-    ];
+    $sections = devstack_portfolio_editable_sections();
 
     $quick_stats = [
         [
@@ -636,17 +878,23 @@ function devstack_portfolio_admin_page() {
         .ds-admin-wrap {
             margin: 24px 20px 0 0;
             color: #1A2238;
+            max-width: 1400px;
         }
         .ds-admin-hero {
-            background: #111827;
-            border-radius: 10px;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(37,99,235,.28), transparent 26%),
+                radial-gradient(circle at 88% 8%, rgba(5,150,105,.22), transparent 24%),
+                linear-gradient(135deg, #101827 0%, #172033 54%, #111827 100%);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 18px;
+            box-shadow: 0 22px 60px rgba(16,24,39,.18);
             color: #fff;
             display: grid;
             gap: 24px;
             grid-template-columns: minmax(0, 1fr) auto;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             overflow: hidden;
-            padding: 28px;
+            padding: 32px;
             position: relative;
         }
         .ds-admin-hero:before {
@@ -672,13 +920,15 @@ function devstack_portfolio_admin_page() {
         }
         .ds-admin-title {
             color: inherit;
-            font-size: 32px;
+            font-size: clamp(30px, 4vw, 46px);
             line-height: 1.1;
             margin: 0 0 10px;
+            max-width: 780px;
         }
         .ds-admin-copy {
-            color: rgba(255,255,255,.68);
-            font-size: 14px;
+            color: rgba(255,255,255,.72);
+            font-size: 15px;
+            line-height: 1.65;
             margin: 0;
             max-width: 720px;
         }
@@ -692,16 +942,24 @@ function devstack_portfolio_admin_page() {
         .ds-admin-button {
             align-items: center;
             background: #fff;
-            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 999px;
             color: #111827;
             display: inline-flex;
             font-weight: 700;
-            min-height: 36px;
-            padding: 0 14px;
+            min-height: 40px;
+            padding: 0 16px;
             text-decoration: none;
+        }
+        .ds-admin-button:hover {
+            color: #111827;
+            transform: translateY(-1px);
         }
         .ds-admin-button.secondary {
             background: rgba(255,255,255,.08);
+            color: #fff;
+        }
+        .ds-admin-button.secondary:hover {
             color: #fff;
         }
         .ds-admin-stats {
@@ -711,10 +969,33 @@ function devstack_portfolio_admin_page() {
             margin-bottom: 20px;
         }
         .ds-admin-stat {
-            background: #fff;
-            border: 1px solid #dcdcde;
-            border-radius: 8px;
-            padding: 16px;
+            background: linear-gradient(180deg, #fff, #fbfbfd);
+            border: 1px solid #dfe3ea;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(26,34,56,.06);
+            overflow: hidden;
+            padding: 18px;
+            position: relative;
+        }
+        .ds-admin-stat:before {
+            background: #2563EB;
+            content: "";
+            height: 4px;
+            inset: 0 0 auto;
+            position: absolute;
+        }
+        .ds-admin-stat[data-tone="amber"]:before { background: #D97706; }
+        .ds-admin-stat[data-tone="green"]:before { background: #059669; }
+        .ds-admin-stat[data-tone="ink"]:before { background: #1A2238; }
+        .ds-admin-stat[data-tone="blue"]:before { background: #2563EB; }
+        .ds-admin-stat small {
+            color: #8c94a3;
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
         }
         .ds-admin-stat strong {
             display: block;
@@ -731,56 +1012,111 @@ function devstack_portfolio_admin_page() {
         }
         .ds-admin-grid {
             display: grid;
-            gap: 20px;
-            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 22px;
+            grid-template-columns: 250px minmax(0, 1fr);
         }
         .ds-admin-nav {
             align-self: start;
             background: #fff;
-            border: 1px solid #dcdcde;
-            border-radius: 8px;
-            padding: 8px;
+            border: 1px solid #dfe3ea;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(26,34,56,.06);
+            padding: 10px;
             position: sticky;
             top: 48px;
         }
+        .ds-admin-nav-title {
+            color: #697386;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            margin: 6px 8px 10px;
+            text-transform: uppercase;
+        }
         .ds-admin-nav a {
-            border-radius: 6px;
+            align-items: center;
+            border-radius: 10px;
             color: #1A2238;
-            display: block;
+            display: flex;
             font-weight: 700;
+            gap: 10px;
             padding: 10px 12px;
             text-decoration: none;
         }
+        .ds-admin-nav a:before {
+            background: #2563EB;
+            border-radius: 999px;
+            content: "";
+            flex: 0 0 8px;
+            height: 8px;
+            width: 8px;
+        }
+        .ds-admin-nav a[data-accent="amber"]:before { background: #D97706; }
+        .ds-admin-nav a[data-accent="green"]:before { background: #059669; }
+        .ds-admin-nav a[data-accent="ink"]:before { background: #1A2238; }
         .ds-admin-nav a:hover {
             background: #EFF4FF;
             color: #2563EB;
         }
         .ds-admin-card {
             background: #fff;
-            border: 1px solid #dcdcde;
-            border-radius: 8px;
-            margin-bottom: 16px;
+            border: 1px solid #dfe3ea;
+            border-radius: 16px;
+            box-shadow: 0 12px 34px rgba(26,34,56,.07);
+            margin-bottom: 18px;
             overflow: hidden;
         }
         .ds-admin-card-head {
-            border-bottom: 1px solid #dcdcde;
-            padding: 18px 20px;
+            background: linear-gradient(180deg, #fbfcff, #fff);
+            border-bottom: 1px solid #edf0f5;
+            display: grid;
+            gap: 16px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            padding: 20px 22px;
         }
+        .ds-admin-card-kicker {
+            align-items: center;
+            display: inline-flex;
+            gap: 8px;
+        }
+        .ds-admin-card-kicker:before {
+            background: #2563EB;
+            border-radius: 999px;
+            content: "";
+            height: 8px;
+            width: 8px;
+        }
+        .ds-admin-card[data-accent="amber"] .ds-admin-card-kicker:before { background: #D97706; }
+        .ds-admin-card[data-accent="green"] .ds-admin-card-kicker:before { background: #059669; }
+        .ds-admin-card[data-accent="ink"] .ds-admin-card-kicker:before { background: #1A2238; }
         .ds-admin-card-head h2 {
-            font-size: 20px;
+            color: #111827;
+            font-size: 22px;
             margin: 0 0 6px;
         }
+        .ds-admin-card-count {
+            align-self: start;
+            background: #f6f8fb;
+            border: 1px solid #e7ebf1;
+            border-radius: 999px;
+            color: #505a6a;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 11px;
+        }
         .ds-admin-card-body {
-            padding: 20px;
+            padding: 22px;
         }
         .ds-admin-help {
             color: #646970;
             margin: 0 0 12px;
         }
         .ds-admin-example {
-            background: #f6f7f7;
-            border: 1px solid #dcdcde;
-            border-radius: 6px;
+            background: #f8fafc;
+            border: 1px solid #e4e8ef;
+            border-left: 4px solid #2563EB;
+            border-radius: 10px;
             color: #50575e;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 12px;
@@ -796,32 +1132,113 @@ function devstack_portfolio_admin_page() {
         .ds-admin-field label {
             display: block;
             font-weight: 700;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
         .ds-admin-field .description {
             margin: 8px 0 0;
         }
         .ds-admin-input {
-            border-radius: 6px;
-            min-height: 38px;
+            border-color: #d7dde7;
+            border-radius: 10px;
+            min-height: 42px;
         }
         .ds-admin-textarea {
-            border-radius: 6px;
+            border-color: #d7dde7;
+            border-radius: 12px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             min-height: 150px;
+            padding: 12px 14px;
         }
         .ds-admin-textarea.is-plain {
             font-family: inherit;
             min-height: 90px;
         }
-        .ds-admin-save {
+        .ds-admin-repeater {
+            display: grid;
+            gap: 14px;
+        }
+        .ds-admin-repeater-items {
+            display: grid;
+            gap: 14px;
+        }
+        .ds-admin-repeater-item {
+            background: #fbfcff;
+            border: 1px solid #e4e8ef;
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .ds-admin-repeater-head {
+            align-items: center;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            margin: -2px 0 14px;
+            padding-bottom: 12px;
+        }
+        .ds-admin-repeater-head strong {
+            color: #111827;
+            font-size: 13px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .ds-admin-repeater-grid {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .ds-admin-subfield.is-wide {
+            grid-column: 1 / -1;
+        }
+        .ds-admin-subfield label {
+            color: #344054;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .ds-admin-subfield .ds-admin-input,
+        .ds-admin-subfield .ds-admin-textarea,
+        .ds-admin-subfield select {
+            max-width: none;
+            width: 100%;
+        }
+        .ds-admin-check {
+            align-items: center;
             background: #fff;
-            border: 1px solid #dcdcde;
-            border-radius: 8px;
-            bottom: 0;
+            border: 1px solid #d7dde7;
+            border-radius: 10px;
+            display: flex !important;
+            gap: 9px;
+            margin: 0;
+            min-height: 42px;
+            padding: 0 12px;
+        }
+        .ds-admin-check span {
+            font-weight: 700;
+        }
+        .ds-admin-repeater-add {
+            justify-self: start;
+        }
+        .ds-admin-save {
+            align-items: center;
+            background: rgba(255,255,255,.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid #dfe3ea;
+            border-radius: 16px;
+            bottom: 16px;
+            box-shadow: 0 16px 42px rgba(26,34,56,.14);
+            display: flex;
+            justify-content: space-between;
             margin-top: 16px;
-            padding: 14px 20px;
+            padding: 14px 18px;
             position: sticky;
+            z-index: 10;
+        }
+        .ds-admin-save p {
+            margin: 0;
+        }
+        .ds-admin-save-note {
+            color: #697386;
+            font-size: 13px;
+            margin: 0;
         }
         @media (max-width: 960px) {
             .ds-admin-hero,
@@ -835,6 +1252,9 @@ function devstack_portfolio_admin_page() {
             .ds-admin-nav {
                 position: static;
             }
+            .ds-admin-repeater-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 
@@ -847,7 +1267,7 @@ function devstack_portfolio_admin_page() {
             <div>
                 <p class="ds-admin-eyebrow"><?php esc_html_e( 'DevStack Portfolio CMS', 'devstack' ); ?></p>
                 <h1 class="ds-admin-title"><?php esc_html_e( 'Edit the portfolio like the site is built.', 'devstack' ); ?></h1>
-                <p class="ds-admin-copy"><?php esc_html_e( 'Manage the homepage sections that power your technical skills, selected work, work history, and writing cards. Each line becomes one visible item on the front end.', 'devstack' ); ?></p>
+                <p class="ds-admin-copy"><?php esc_html_e( 'Manage the homepage sections that power your technical skills, selected work, work history, and writing cards. Each item now has clean fields for titles, subtitles, descriptions, links, and images.', 'devstack' ); ?></p>
             </div>
             <div class="ds-admin-actions">
                 <a class="ds-admin-button secondary" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View Site', 'devstack' ); ?></a>
@@ -856,8 +1276,9 @@ function devstack_portfolio_admin_page() {
         </div>
 
         <div class="ds-admin-stats">
-            <?php foreach ( $quick_stats as $stat ) : ?>
-                <div class="ds-admin-stat">
+            <?php foreach ( $quick_stats as $index => $stat ) : ?>
+                <div class="ds-admin-stat" data-tone="<?php echo esc_attr( $stat['tone'] ); ?>">
+                    <small><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></small>
                     <strong><?php echo esc_html( $stat['value'] ); ?></strong>
                     <span><?php echo esc_html( $stat['label'] ); ?></span>
                 </div>
@@ -869,18 +1290,22 @@ function devstack_portfolio_admin_page() {
             <?php wp_nonce_field( 'devstack_portfolio_sections' ); ?>
             <div class="ds-admin-grid">
                 <nav class="ds-admin-nav" aria-label="<?php esc_attr_e( 'Portfolio CMS sections', 'devstack' ); ?>">
+                    <div class="ds-admin-nav-title"><?php esc_html_e( 'Editable Sections', 'devstack' ); ?></div>
                     <?php foreach ( $sections as $key => $section ) : ?>
-                        <a href="#ds-section-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $section['title'] ); ?></a>
+                        <a href="#ds-section-<?php echo esc_attr( $key ); ?>" data-accent="<?php echo esc_attr( $section['accent'] ?? 'blue' ); ?>"><?php echo esc_html( $section['title'] ); ?></a>
                     <?php endforeach; ?>
                 </nav>
 
                 <div>
                     <?php foreach ( $sections as $section_key => $section ) : ?>
-                        <section class="ds-admin-card" id="ds-section-<?php echo esc_attr( $section_key ); ?>">
+                        <section class="ds-admin-card" id="ds-section-<?php echo esc_attr( $section_key ); ?>" data-accent="<?php echo esc_attr( $section['accent'] ?? 'blue' ); ?>">
                             <div class="ds-admin-card-head">
-                                <p class="ds-admin-eyebrow"><?php echo esc_html( $section['eyebrow'] ); ?></p>
-                                <h2><?php echo esc_html( $section['title'] ); ?></h2>
-                                <p class="ds-admin-help"><?php echo esc_html( $section['help'] ); ?></p>
+                                <div>
+                                    <p class="ds-admin-eyebrow ds-admin-card-kicker"><?php echo esc_html( $section['eyebrow'] ); ?></p>
+                                    <h2><?php echo esc_html( $section['title'] ); ?></h2>
+                                    <p class="ds-admin-help"><?php echo esc_html( $section['help'] ); ?></p>
+                                </div>
+                                <span class="ds-admin-card-count"><?php echo esc_html( sprintf( _n( '%d field', '%d fields', count( $section['fields'] ), 'devstack' ), count( $section['fields'] ) ) ); ?></span>
                             </div>
                             <div class="ds-admin-card-body">
                                 <?php foreach ( $section['fields'] as $field_key => $field ) : ?>
@@ -895,7 +1320,9 @@ function devstack_portfolio_admin_page() {
                                         <?php
                                         $value = ds_portfolio_option( $field_key );
                                         $type  = $field['type'] ?? 'text';
-                                        if ( $type === 'editor' ) {
+                                        if ( $type === 'repeater' ) {
+                                            devstack_render_admin_repeater_field( $field_key, $field );
+                                        } elseif ( $type === 'editor' ) {
                                             wp_editor(
                                                 $value,
                                                 'ds_field_' . sanitize_key( $field_key ),
@@ -924,12 +1351,48 @@ function devstack_portfolio_admin_page() {
                     <?php endforeach; ?>
 
                     <div class="ds-admin-save">
+                        <p class="ds-admin-save-note"><?php esc_html_e( 'Static sections stay untouched. Only these four CMS sections save here.', 'devstack' ); ?></p>
                         <?php submit_button( __( 'Save Portfolio CMS', 'devstack' ), 'primary', 'submit', false ); ?>
                     </div>
                 </div>
             </div>
         </form>
     </div>
+    <script>
+        (function () {
+            document.querySelectorAll('.ds-admin-repeater').forEach(function (repeater) {
+                var items = repeater.querySelector('.ds-admin-repeater-items');
+                var template = repeater.querySelector('.ds-admin-repeater-template');
+                var add = repeater.querySelector('.ds-admin-repeater-add');
+
+                function refreshRemoveButtons() {
+                    repeater.querySelectorAll('.ds-admin-repeater-remove').forEach(function (button) {
+                        button.disabled = repeater.querySelectorAll('.ds-admin-repeater-item').length <= 1;
+                    });
+                }
+
+                add.addEventListener('click', function () {
+                    var index = Date.now().toString();
+                    var html = template.innerHTML.split('__INDEX__').join(index);
+                    items.insertAdjacentHTML('beforeend', html);
+                    refreshRemoveButtons();
+                });
+
+                repeater.addEventListener('click', function (event) {
+                    if (!event.target.classList.contains('ds-admin-repeater-remove')) {
+                        return;
+                    }
+                    var item = event.target.closest('.ds-admin-repeater-item');
+                    if (item && repeater.querySelectorAll('.ds-admin-repeater-item').length > 1) {
+                        item.remove();
+                    }
+                    refreshRemoveButtons();
+                });
+
+                refreshRemoveButtons();
+            });
+        })();
+    </script>
     <?php
 }
 
